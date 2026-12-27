@@ -1,100 +1,53 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Garden AR Walkthrough</title>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#fff;overflow:hidden}
-#ui{position:fixed;left:0;right:0;bottom:0;background:#000c;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:5;max-height:45vh;overflow:auto}
-.row{display:flex;flex-wrap:wrap;gap:6px}
-button,select{background:#2d6a4f;color:#fff;border:0;border-radius:8px;padding:9px 11px;font-size:14px}
-button.sel{background:#f4a261;color:#000}button.alt{background:#444}
-#msg{position:fixed;top:8px;left:8px;right:8px;font-size:13px;background:#000a;padding:6px 8px;border-radius:8px;z-index:5}
-</style></head><body>
-<div id="msg">Loading…</div>
-<div id="ui"><div class="row" id="tray"></div>
-<div class="row">
-<button id="ar" class="alt">Start AR</button>
-<button id="undo" class="alt">Undo</button>
-<button id="save">Save</button>
-<button id="share">Share link</button>
-<button id="rec" class="alt">Record</button>
-<button id="exJSON" class="alt">JSON</button>
-<button id="exDXF" class="alt">DXF</button>
-<button id="exGLB" class="alt">GLB</button>
-<button id="exPDF" class="alt">PDF</button>
-</div></div>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
-const PRODUCTS=[
-{id:'kpaw',name:'Kangaroo paw',layer:'L-PLNT-GCVR',h:0.9,r:0.25,color:0xd62828,kind:'plant'},
-{id:'lomandra',name:'Lomandra',layer:'L-PLNT-GCVR',h:0.6,r:0.4,color:0x6a994e,kind:'plant'},
-{id:'grevillea',name:'Grevillea',layer:'L-PLNT-BUSH',h:1.5,r:0.8,color:0xe76f51,kind:'plant'},
-{id:'banksia',name:'Banksia',layer:'L-PLNT-BUSH',h:3,r:1.2,color:0xb08968,kind:'plant'},
-{id:'gum',name:'Eucalypt',layer:'L-PLNT-TREE',h:8,r:2,color:0x52796f,kind:'tree'},
-{id:'paver',name:'Paver 2x2m',layer:'L-SITE-PVMT',w:2,d:2,h:0.05,color:0xadb5bd,kind:'box'},
-{id:'wall',name:'Wall 2m',layer:'L-SITE-WALL',w:2,d:0.3,h:0.6,color:0x8d6e63,kind:'box'},
-{id:'pergola',name:'Pergola 3x3m',layer:'L-SITE-STRC',w:3,d:3,h:2.4,color:0x5e503f,kind:'box'}];
-const $=id=>document.getElementById(id), msg=t=>$('msg').textContent=t;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b5d6);
-const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.05,200);cam.position.set(6,6,8);
-const rend=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-rend.setSize(innerWidth,innerHeight);rend.setPixelRatio(devicePixelRatio);rend.xr.enabled=true;document.body.prepend(rend.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x556655,1.2));const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.position.set(5,10,4);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8fbf7f}));scene.add(ground);
-scene.add(new THREE.GridHelper(40,40,0x335533,0x447744));
-const ctl=new OrbitControls(cam,rend.domElement);ctl.target.set(0,0,0);
-const root=new THREE.Group();root.name='layout';scene.add(root);
-let sel=PRODUCTS[0],placed=[];
-function make(p){let m;
- if(p.kind==='box'){m=new THREE.Mesh(new THREE.BoxGeometry(p.w,p.h,p.d).translate(0,p.h/2,0),new THREE.MeshStandardMaterial({color:p.color}));}
- else{const g=new THREE.Group();const trunkH=p.kind==='tree'?p.h*0.45:p.h*0.2;
-  const t=new THREE.Mesh(new THREE.CylinderGeometry(p.r*0.08,p.r*0.12,trunkH,8).translate(0,trunkH/2,0),new THREE.MeshStandardMaterial({color:0x6b4f3a}));
-  const c=new THREE.Mesh(new THREE.SphereGeometry(p.r,16,12).translate(0,trunkH+p.r*0.6,0).scale(1,(p.h-trunkH)/(p.r*1.6),1),new THREE.MeshStandardMaterial({color:p.color}));g.add(t,c);m=g;}
- m.name=p.id;m.userData={pid:p.id,layer:p.layer,name:p.name};return m;}
-function place(p,pos,rot=0){const m=make(p);m.position.copy(pos);m.rotation.y=rot;root.add(m);placed.push(m);msg(p.name+' placed ('+placed.length+' items)');}
-const tray=$('tray');PRODUCTS.forEach(p=>{const b=document.createElement('button');b.textContent=p.name;b.onclick=()=>{sel=p;[...tray.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(reticle)reticle.userData.p=p;msg('Selected '+p.name+' ('+p.layer+')')};tray.appendChild(b);if(p===sel)b.classList.add('sel');});
-const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
-rend.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-rend.domElement.addEventListener('pointerup',e=>{if(rend.xr.isPresenting||!down)return;if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
- pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,cam);const h=ray.intersectObject(ground)[0];if(h)place(sel,h.point);});
-let reticle=null,hitSrc=null;
-reticle=new THREE.Mesh(new THREE.RingGeometry(0.1,0.12,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff}));reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
-const ctrl=rend.xr.getController(0);ctrl.addEventListener('select',()=>{if(!reticle.visible)return;const v=new THREE.Vector3();v.setFromMatrixPosition(reticle.matrix);place(sel,v);});scene.add(ctrl);
-$('ar').onclick=async()=>{
- if(rend.xr.isPresenting){rend.xr.getSession().end();return;}
- if(!navigator.xr||!(await navigator.xr.isSessionSupported('immersive-ar'))){msg('AR walkthrough needs Android Chrome. On iPhone/iPad use Quick Look per item; Mac uses the 3D view.');return;}
- const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['anchors','light-estimation','dom-overlay'],domOverlay:{root:document.body}});
- rend.xr.setReferenceSpaceType('local');await rend.xr.setSession(s);ground.visible=false;scene.background=null;
- const vs=await s.requestReferenceSpace('viewer');hitSrc=await s.requestHitTestSource({space:vs});
- s.addEventListener('end',()=>{hitSrc=null;ground.visible=true;scene.background=new THREE.Color(0x87b5d6);reticle.visible=false});msg('Walk around, tap to place');};
-rend.setAnimationLoop((t,f)=>{if(f&&hitSrc){const r=rend.xr.getReferenceSpace(),h=f.getHitTestResults(hitSrc);if(h.length){reticle.visible=true;reticle.matrix.fromArray(h[0].getPose(r).transform.matrix)}else reticle.visible=false;}
- ctl.enabled=!rend.xr.isPresenting;ctl.update();rend.render(scene,cam);});
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rend.setSize(innerWidth,innerHeight)});
-$('undo').onclick=()=>{const m=placed.pop();if(m)root.remove(m)};
-const data=()=>({v:1,units:'m',items:placed.map(m=>({id:m.userData.pid,name:m.userData.name,layer:m.userData.layer,x:+m.position.x.toFixed(3),y:+m.position.y.toFixed(3),z:+m.position.z.toFixed(3),rot:+m.rotation.y.toFixed(3)}))});
-function load(d){placed.splice(0).forEach(m=>root.remove(m));d.items.forEach(i=>{const p=PRODUCTS.find(x=>x.id===i.id);if(p)place(p,new THREE.Vector3(i.x,i.y,i.z),i.rot)});}
-$('save').onclick=()=>{localStorage.setItem('garden',JSON.stringify(data()));msg('Saved on this device')};
-$('share').onclick=async()=>{const u=location.origin+location.pathname+'#'+btoa(unescape(encodeURIComponent(JSON.stringify(data()))));
- try{if(navigator.share)await navigator.share({title:'Garden design',url:u});else{await navigator.clipboard.writeText(u);msg('Link copied')}}catch(e){msg(u)}};
-function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
-$('exJSON').onclick=()=>dl('garden.json',new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}));
-$('exDXF').onclick=()=>{const L=[...new Set(placed.map(m=>m.userData.layer))];let s='0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n'+L.length+'\n';
- L.forEach(l=>s+='0\nLAYER\n2\n'+l+'\n70\n0\n62\n7\n6\nCONTINUOUS\n');s+='0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
- const line=(l,a,b,c,d)=>'0\nLINE\n8\n'+l+'\n10\n'+a+'\n20\n'+b+'\n30\n0\n11\n'+c+'\n21\n'+d+'\n31\n0\n';
- placed.forEach(m=>{const p=PRODUCTS.find(x=>x.id===m.userData.pid),l=m.userData.layer,x=m.position.x,y=-m.position.z;
-  if(p.kind==='box'){const c=Math.cos(m.rotation.y),sn=Math.sin(m.rotation.y),hw=p.w/2,hd=p.d/2;
-   const pts=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a,b])=>[x+a*c+b*sn,y-(-a*sn+b*c)*-1*-1]);
-   for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4];s+=line(l,a[0].toFixed(3),a[1].toFixed(3),b[0].toFixed(3),b[1].toFixed(3));}}
-  else s+='0\nCIRCLE\n8\n'+l+'\n10\n'+x.toFixed(3)+'\n20\n'+y.toFixed(3)+'\n30\n0\n40\n'+p.r+'\n0\nTEXT\n8\nG-ANNO\n10\n'+x.toFixed(3)+'\n20\n'+y.toFixed(3)+'\n30\n0\n40\n0.15\n1\n'+p.name+'\n';});
- s+='0\nENDSEC\n0\nEOF\n';dl('garden.dxf',new Blob([s],{type:'application/dxf'}));msg('DXF in metres, layered. Convert to DWG if needed.')};
-$('exGLB').onclick=()=>new GLTFExporter().parse(root,r=>dl('garden.glb',new Blob([r],{type:'model/gltf-binary'})),e=>msg('GLB failed'),{binary:true});
-$('exPDF').onclick=()=>{const d=data(),c={};d.items.forEach(i=>c[i.name+' ('+i.layer+')']=(c[i.name+' ('+i.layer+')']||0)+1);
- const w=open('');w.document.write('<h2>Garden plan schedule</h2><table border=1 cellpadding=6>'+Object.entries(c).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table><p>Units: metres</p>');w.print();};
-let mr=null,chunks=[];
-$('rec').onclick=()=>{if(mr){mr.stop();return;}try{const st=rend.domElement.captureStream(30);mr=new MediaRecorder(st);chunks=[];mr.ondataavailable=e=>chunks.push(e.data);
- mr.onstop=()=>{dl('walkthrough.webm',new Blob(chunks,{type:'video/webm'}));mr=null;$('rec').textContent='Record'};mr.start();$('rec').textContent='Stop';
- msg('Records the 3D view. In AR, use your phone screen recorder for the camera feed.')}catch(e){msg('Recording not supported here')}};
-const h=location.hash.slice(1);try{if(h)load(JSON.parse(decodeURIComponent(escape(atob(h)))));else if(localStorage.garden)load(JSON.parse(localStorage.garden));}catch(e){}
-msg('Tap the ground to place items, or Start AR on Android.');
-</script></body></html>
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A2E37">
+<meta name="description" content="Get a backyard design for your yard size, walk through it in 3D or AR, and tap what you like and don't like.">
+<title>HardscapeM8 Backyard Walk-through</title>
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<div id="app">
+ <header><a href="https://hardscapem8.com.au/" class="wm" aria-label="HardscapeM8 home"><img src="logo.svg" alt="" width="36" height="36"><b>hardscape<i>m8</i></b></a><h1>Backyard Walk-through</h1></header>
+ <div class="body">
+  <main class="stage" id="stage">
+   <video id="cam" playsinline muted hidden></video>
+   <div class="views" role="group" aria-label="View"><button id="vWalk">Walk</button><button id="vTop">Overhead</button><button id="vAR">AR in my yard</button></div>
+   <p id="msg" role="status" aria-live="polite">Loading your garden…</p>
+   <div id="arbar" hidden><button id="arL" aria-label="Turn design left">Left</button><button id="arR" aria-label="Turn design right">Right</button><button id="arMove">Re-place</button><button id="arEnd">Exit AR</button></div>
+   <div id="joy" aria-label="Walk pad: drag to move" role="img"><i></i></div>
+   <button id="next" class="primary">Next item</button>
+   <section id="card" aria-live="polite" hidden>
+    <div class="ch"><div><p id="cType"></p><h2 id="cName"></h2></div><button id="cX" aria-label="Close">Close</button></div>
+    <p id="cDesc"></p><p id="cNote"></p>
+    <div class="rate"><button id="cLike" class="like">Like it</button><button id="cNo" class="no">Don't like it</button></div>
+    <div class="cf"><button id="cOut">Leave it out</button><button id="cNext">Next item</button></div>
+   </section>
+  </main>
+  <aside id="sheet">
+   <nav class="tabs" role="tablist"><button role="tab" id="tb-brief" aria-controls="t-brief">Your yard</button><button role="tab" id="tb-picks" aria-controls="t-picks">Choices <span id="n"></span></button><button role="tab" id="tb-tools" aria-controls="t-tools">Tools</button></nav>
+   <div class="pane" id="t-brief" role="tabpanel" aria-labelledby="tb-brief"><form id="brief">
+    <div class="two"><label>Width (m)<input id="bw" type="number" inputmode="decimal" min="4" max="30" step="0.1" required></label><label>Length (m)<input id="bd" type="number" inputmode="decimal" min="4" max="30" step="0.1" required></label></div>
+    <fieldset><legend>Style</legend><div class="chips" id="bstyle"></div></fieldset>
+    <fieldset><legend>What do you want in it?</legend><div class="chips" id="bwants"></div></fieldset>
+    <fieldset><legend>Lawn</legend><div class="chips" id="blawn"></div></fieldset>
+    <label class="tick"><input type="checkbox" id="bcare"> Keep the upkeep low</label>
+    <button class="primary wide" type="submit">Design my backyard</button>
+   </form></div>
+   <div class="pane" id="t-picks" role="tabpanel" aria-labelledby="tb-picks" hidden></div>
+   <div class="pane" id="t-tools" role="tabpanel" aria-labelledby="tb-tools" hidden>
+    <h2>Add an item by hand</h2><p class="help">Pick one, then tap the ground where it should go.</p><div class="chips" id="tray"></div>
+    <h2>Save and share</h2><div class="btns"><button id="undo">Undo</button><button id="save">Save on this device</button><button id="share">Share link</button><button id="rec">Record video</button></div>
+    <h2>For the landscaper</h2><div class="btns"><button id="exPDF">Printable schedule</button><button id="exDXF">CAD plan (DXF)</button><button id="exGLB">3D model (GLB)</button><button id="exJSON">Data (JSON)</button></div>
+    <p class="help">A visual guide only. Check sizes, services and approvals on site before building. Pools and some structures need council approval.</p>
+    <button id="reset" class="text">Start over</button>
+   </div>
+  </aside>
+ </div>
+</div>
+<script type="module" src="js/app.js"></script>
+<noscript>This page needs JavaScript to draw your garden.</noscript>
+</body></html>
