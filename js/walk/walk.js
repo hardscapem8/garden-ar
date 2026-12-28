@@ -28,7 +28,7 @@ const w=p=>({p,d:q=>dist(S.base.kind,p,q)});
 // ---- Map
 let line;
 async function drawMap(){map?.remove();meM=null;URL.revokeObjectURL(url);url=null;if(S.base.kind==='plan'){const b=await DB.get('blobs',S.id+'/plan');if(b)url=URL.createObjectURL(b);else{S.base={kind:'sat'};say('The plan image is missing. Upload it again.');}}
- map=makeMap('map',S.base,url);map.on('click',e=>tapMap([e.latlng.lat,e.latlng.lng]));map.on('moveend',()=>{if(S.base.kind==='sat'){const c=map.getCenter();S.base.c=[c.lat,c.lng];S.base.z=map.getZoom();save();}});G=L.layerGroup().addTo(map);paint();window.__map=map;}
+ map=makeMap('map',S.base,url);map.on('nogoogle',()=>say('Google Maps is not answering, so this is a backup satellite photo.'));map.on('click',e=>tapMap([e.latlng.lat,e.latlng.lng]));map.on('moveend',()=>{if(S.base.kind==='sat'){const c=map.getCenter();S.base.c=[c.lat,c.lng];S.base.z=map.getZoom();save();}});G=L.layerGroup().addTo(map);paint();window.__map=map;}
 function paint(){if(!G)return;G.clearLayers();line=L.polyline(S.path.map(x=>x.p),{color:'#E07B2E',weight:4,opacity:.9,interactive:false}).addTo(G);
  if(S.start)L.marker(S.start,{icon:L.divIcon({className:'pin',html:'<div class="st"></div>',iconSize:[22,22]}),title:'Start',interactive:false}).addTo(G);
  const shape=(p,c)=>(p.length>2&&c?L.polygon(p,{color:'#0F4D5C',weight:3,fillOpacity:.2,interactive:false}):L.polyline(p,{color:'#0F4D5C',weight:4,interactive:false})).addTo(G);
@@ -102,6 +102,7 @@ function site(){const plan=S.base.kind==='plan';$('t-site').innerHTML=`<h2>Map o
  ${plan&&!S.base.scaled?'<p class="help">Sizes are wrong until the scale is set. Tap both ends of a length you know, such as a wall or boundary.</p>':''}
  <h2>Start marker</h2><p class="help">${S.start?(S.anchor?.g?'Set and lined up with GPS.':'Set. GPS was not ready, so tap the map as you walk, or set it again outside.'):'Stand at the point where the walk begins, then tap that spot.'}${plan&&S.anchor?.g?' While recording, walk at least 8 m away and tap where you are. That turns the plan to match north.':''}</p>
  <button id="setS" class="wide${S.start?'':' primary'}">${S.start?'Move start marker':'Set start marker'}</button>
+ <p class="help" style="margin-top:8px">Maps by Google. Google's <a href="https://maps.google.com/help/terms_maps/">map terms</a> and <a href="https://policies.google.com/privacy">privacy policy</a> apply. Mark new work on the map; don't trace existing buildings from the photo.</p>
  <h2>Soil</h2>${chips('soil',SOILS,S.site.soil)}<p class="help" style="margin-top:8px">${esc(SOILS[S.site.soil].note)}</p>
  <h2>Access</h2>${chips('access',ACCESS,S.site.access)}<h2>Slope</h2>${chips('slope',SLOPES,S.site.slope)}
  <h2>Customer</h2><div class="f"><label>Name or job<input id="jn" value="${esc(S.name)}"></label></div>
@@ -167,4 +168,5 @@ function show(t){tab=t;for(const k of['site','walk','items','price']){$('t-'+k).
 function render(){const y=$('t-'+tab).scrollTop;({site,walk,items,price})[tab]();if(tab!=='items')$('n').textContent=S.items.length||'';$('t-'+tab).scrollTop=y;paint();}
 ['site','walk','items','price'].forEach(k=>$('tb-'+k).onclick=()=>tab===k&&$('sheet').classList.contains('open')&&innerWidth<=800?sheet(false):show(k));
 async function use(s){S=s;openItem=null;now=-1;err='';await flush();jobs=(await DB.all('jobs').catch(()=>[])).sort((a,b)=>b.at-a.at);$('play').hidden=!S.segs.length;$('rec').textContent=S.segs.length?'Record more':'Record walk';$('clock').textContent=mmss(S.len);setMode(null);await drawMap();show('site');say(S.start?'':'Find the property, then set the start marker.');}
-const first=(await DB.all('jobs').catch(()=>[])).sort((a,b)=>b.at-a.at)[0];await use(first||fresh());stock().then(render);window.__walk={get S(){return S;},est};
+const LIVE='https://hardscapem8.com.au/walkview/',old=/github\.io$/.test(location.hostname);
+const first=(await DB.all('jobs').catch(()=>[])).sort((a,b)=>b.at-a.at)[0];if(old&&!first)location.replace(LIVE);await use(first||fresh());if(old)$('msg').innerHTML=`Walk View with Google Maps is now at <a style="color:inherit" href="${LIVE}">hardscapem8.com.au/walkview</a>. Walks saved here stay on this page.`;stock().then(render);window.__walk={get S(){return S;},est};

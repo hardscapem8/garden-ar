@@ -19,3 +19,5 @@
 .me,.st{width:22px;height:22px;border-radius:50%;background:#1f7ae0;border:3px solid #fff;box-shadow:0 1px 5px #0008}.st{background:var(--mark);border-radius:4px}
 @media(max-width:800px){#sheet{width:auto}#bar,#draw{bottom:44px}#bar{left:8px;right:8px;gap:6px}#bar button{padding:8px 11px}#draw{flex-wrap:wrap}#draw b{flex:1 0 100%}#draw button{flex:1}}
 @media(max-width:480px){.sum{font-size:13.5px}.sum td:not(:first-child),.sum th:not(:first-child){padding-left:9px;white-space:nowrap}}
+.glogo{height:18px;margin:0 0 4px 6px!important}
+@media(max-width:800px){.leaflet-bottom.leaflet-left{bottom:22px}}
