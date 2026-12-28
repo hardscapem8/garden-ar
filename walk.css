@@ -1,0 +1,21 @@
+#map{position:absolute;inset:0;z-index:0;background:#dfe3dc;font:inherit}.leaflet-container .leaflet-control-attribution{font-size:12px}.leaflet-container a{color:var(--teal)}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;color:var(--ink)}
+#msg{top:12px;z-index:500;max-width:min(420px,calc(100% - 76px))}#msg:empty{display:none}
+#bar,#draw{position:absolute;left:12px;right:12px;bottom:26px;display:flex;align-items:center;gap:8px;z-index:500;background:var(--card);border-radius:14px;padding:8px;max-width:560px;box-shadow:0 6px 22px rgba(10,46,55,.35)}
+#bar button,#draw button{white-space:nowrap}#clock{font-weight:600;font-variant-numeric:tabular-nums}#lvl{flex:1;min-width:0;height:10px}#draw b{flex:1;min-width:0;padding-left:6px}
+#rec.on{background:#a93a24;border-color:#a93a24;color:#fff}
+.tabs.four{grid-template-columns:repeat(4,1fr)}.tabs.four button{white-space:nowrap}
+#sheet{width:420px}
+.pane input:not([type=checkbox]):not([type=radio]):not([type=file]),.pane select,.pane textarea{display:block;width:100%;min-height:46px;margin-top:6px;border:1px solid #8f978f;border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink);font:400 16px var(--bd)}.pane textarea{min-height:76px;resize:vertical}
+.pane select:focus-visible,.pane textarea:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.f{display:grid;gap:14px;margin-bottom:16px}.row{display:flex;gap:8px;align-items:end}.row>label{flex:1;min-width:0}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.file{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;text-align:center}.file:focus-within{outline:3px solid var(--mark);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.hits{list-style:none;padding:0;margin:0 0 12px}.hits button{width:100%;text-align:left;font-weight:500;margin-top:6px}
+.said{list-style:none;padding:0;margin:0}.said li{display:flex;gap:4px;border-bottom:1px solid var(--line)}.said li.now{background:#fbe9d8}.said button{border:0;background:none;padding:8px 6px;font-weight:600;color:var(--teal);font-variant-numeric:tabular-nums;font-size:14px;align-self:start}.said p{flex:1;padding:11px 4px;min-width:0;overflow-wrap:anywhere;outline-offset:-2px}
+.it{border-bottom:1px solid var(--line)}.it>button{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border:0;border-radius:0;background:none;text-align:left;padding:10px 0;font-weight:500}.it b{display:block;font-weight:600;overflow-wrap:anywhere}.it small,.sum small{font-size:13px;color:var(--ink2);display:block}.it .amt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.warn{color:#a93a24!important;font-weight:600}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:700 14px var(--bd);border:2px solid #fff}.no.open{background:#a93a24}.pin{background:none;border:0}
+.ed{padding:4px 0 16px}.quote{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;background:#fff}
+.big{font:800 34px/1.1 var(--hd)}.sum{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;font-variant-numeric:tabular-nums}.sum td,.sum th{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:500}.sum td:first-child,.sum th:first-child{text-align:left}.sum tr:last-child td{font-weight:700}
+.notes{padding-left:18px;margin:0 0 14px;font-size:14px}.notes li{margin:5px 0}.pane a{color:var(--teal)}details{margin:10px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.del{color:#a93a24}
+.me,.st{width:22px;height:22px;border-radius:50%;background:#1f7ae0;border:3px solid #fff;box-shadow:0 1px 5px #0008}.st{background:var(--mark);border-radius:4px}
+@media(max-width:800px){#sheet{width:auto}#bar,#draw{bottom:44px}#bar{left:8px;right:8px;gap:6px}#bar button{padding:8px 11px}#draw{flex-wrap:wrap}#draw b{flex:1 0 100%}#draw button{flex:1}}
+@media(max-width:480px){.sum{font-size:13.5px}.sum td:not(:first-child),.sum th:not(:first-child){padding-left:9px;white-space:nowrap}}

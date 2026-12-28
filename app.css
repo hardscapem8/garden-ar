@@ -30,3 +30,5 @@ h1{font:500 15px var(--bd);border-left:1px solid rgba(251,247,240,.35);padding-l
 @media(max-width:800px){.body{flex-direction:column}#sheet{width:auto;max-height:62%}.tabs{padding-bottom:env(safe-area-inset-bottom)}.pane{padding-top:14px}#sheet:not(.open) .pane{display:none}#sheet.open{flex:0 1 auto}.views{right:12px;left:12px}.views button{flex:1;padding:6px 4px;font-size:14px}.wm b{font-size:21px}}
 body.xr{background:none}.xr header,.xr #sheet,.xr .views,.xr #joy,.xr #cam{display:none!important}.xr .stage{background:none}.xr .stage canvas{visibility:hidden}.xr #msg{top:calc(env(safe-area-inset-top) + 14px)}.xr #arbar{top:calc(env(safe-area-inset-top) + 74px)}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,color .15s}}
+.hl{margin-left:auto;color:var(--cream);font-weight:600;font-size:15px;padding:10px 0;white-space:nowrap}
+@media(max-width:400px){header h1{font-size:14px;padding-left:8px}header{gap:8px}.hl{font-size:14px}.wm b{font-size:18px}}

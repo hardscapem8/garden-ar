@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A2E37">
+<meta name="description" content="Walk a customer's property, record what they want and where, and get an itemised landscaping estimate.">
+<title>HardscapeM8 Site Walk</title>
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="walk.css">
+</head><body>
+<div id="app">
+ <header><a href="https://hardscapem8.com.au/" class="wm" aria-label="HardscapeM8 home"><img src="logo.svg" alt="" width="36" height="36"><b>hardscape<i>m8</i></b></a><h1>Site walk</h1><a class="hl" href="index.html">Garden AR</a></header>
+ <div class="body">
+  <main class="stage">
+   <div id="map"></div>
+   <p id="msg" role="status" aria-live="polite"></p>
+   <div id="draw" hidden><b id="dv"></b><button id="dUndo">Undo point</button><button id="dX">Cancel</button><button id="dOK" class="primary">Done</button></div>
+   <div id="bar"><button id="rec" class="primary">Record walk</button><span id="clock">0:00</span><meter id="lvl" min="0" max="0.25" aria-label="Microphone level"></meter><button id="play" hidden>Play</button><button id="meas">Measure</button></div>
+  </main>
+  <aside id="sheet">
+   <nav class="tabs four" role="tablist"><button role="tab" id="tb-site" aria-controls="t-site">Site</button><button role="tab" id="tb-walk" aria-controls="t-walk">Walk</button><button role="tab" id="tb-items" aria-controls="t-items">Items <span id="n"></span></button><button role="tab" id="tb-price" aria-controls="t-price">Price</button></nav>
+   <div class="pane" id="t-site" role="tabpanel" aria-labelledby="tb-site"></div>
+   <div class="pane" id="t-walk" role="tabpanel" aria-labelledby="tb-walk" hidden></div>
+   <div class="pane" id="t-items" role="tabpanel" aria-labelledby="tb-items" hidden></div>
+   <div class="pane" id="t-price" role="tabpanel" aria-labelledby="tb-price" hidden></div>
+  </aside>
+ </div>
+</div>
+<script type="module" src="js/walk/walk.js"></script>
+<noscript>This page needs JavaScript.</noscript>
+</body></html>
